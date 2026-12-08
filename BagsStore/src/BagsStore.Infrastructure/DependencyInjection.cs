@@ -1,11 +1,16 @@
 using Amazon.Runtime;
 using Amazon.S3;
+using Microsoft.Extensions.Options;
 using BagsStore.Infrastructure.Messaging;
 using BagsStore.Infrastructure.Payments;
+using BagsStore.Domain.Abstractions;
 using BagsStore.Infrastructure.Persistence;
 using BagsStore.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Http.Resilience;
+
 
 namespace BagsStore.Infrastructure;
 

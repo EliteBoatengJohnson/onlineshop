@@ -1,6 +1,7 @@
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Options;
+using BagsStore.Domain.Abstractions;
 
 namespace BagsStore.Infrastructure.Storage;
 

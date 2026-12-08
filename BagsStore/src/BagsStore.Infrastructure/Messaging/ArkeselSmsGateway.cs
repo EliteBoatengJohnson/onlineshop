@@ -1,9 +1,9 @@
 using System.Net.Http.Json;
 using System.Text.Json;
-using Amazon.Runtime.Internal.Util;
 using BagsStore.Domain.Abstractions;
 using BagsStore.Infrastructure.Messaging;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 
 namespace BagsStore.Infrastructure.Messaging;
 
@@ -23,7 +23,7 @@ public sealed class ArkeselSmsGateway(HttpClient http, IOptions<ArkeselOptions> 
         {
             ["sender"] = o.SenderId,
             ["message"] = message,
-            ["recipients"] = new[] {toE164.TrimStart(+)}
+            ["recipients"] = new[] {toE164.TrimStart('+')}
         };
         if(o.Sandbox) payload["sandbox"] = true;
         if(!string.IsNullOrWhiteSpace(o.CallbackUrl)) payload["callback_url"] = o.CallbackUrl;

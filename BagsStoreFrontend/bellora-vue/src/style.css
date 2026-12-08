@@ -1,0 +1,22 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base { body { @apply bg-surface text-on-surface font-body antialiased; } }
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold transition-colors duration-state disabled:opacity-40 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-primary text-on-primary hover:bg-secondary; }
+  .btn-outline { @apply btn border border-primary text-primary hover:bg-surface-container-low; }
+  .field { @apply w-full rounded-lg border border-outline-variant bg-surface px-4 py-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none; }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-on-surface-variant; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-secondary; }
+  .icon { font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; line-height:1; display:inline-block; vertical-align:middle; font-variation-settings:'FILL' 0; }
+  .icon-fill { font-variation-settings:'FILL' 1; }
+}
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .8s cubic-bezier(.2,0,0,1), transform .8s cubic-bezier(.2,0,0,1); }
+.reveal.in { opacity:1; transform:none; }
+.page-enter-active,.page-leave-active { transition:opacity .25s cubic-bezier(.2,0,0,1); }
+.page-enter-from,.page-leave-to { opacity:0; }
+.hero-text-enter-active { transition:all .9s cubic-bezier(.2,0,0,1) .25s; }
+.hero-text-leave-active { transition:all .35s ease-in; }
+.hero-text-enter-from { opacity:0; transform:translateY(28px); }
+.hero-text-leave-to { opacity:0; transform:translateY(-12px); }
+@keyframes fill { from { width:0 } to { width:100% } }
+.bar-fill { animation: fill 6s linear forwards; }

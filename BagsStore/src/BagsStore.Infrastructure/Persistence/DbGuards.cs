@@ -1,7 +1,4 @@
-using System;
-
 namespace BagsStore.Infrastructure.Persistence;
-
 
 /// <summary>
 /// Idempotent SQL applied after EF migrations: things EF cannot (or should not) model.
@@ -14,22 +11,22 @@ namespace BagsStore.Infrastructure.Persistence;
 /// </summary>
 public static class DbGuards
 {
-    public static async Task ApplyAsync(AppdbContext db, CancellationToken ct = default)
+    public static async Task ApplyAsync(AppDbContext db, CancellationToken ct = default)
     {
         await db.Database.OpenConnectionAsync(ct);
         try
         {
             await using var cmd = db.Database.GetDbConnection().CreateCommand();
             cmd.CommandText = Script;
-            cmd.CommandTimeout =120;
+            cmd.CommandTimeout = 120;
             await cmd.ExecuteNonQueryAsync(ct);
         }
         finally
         {
-            
             await db.Database.CloseConnectionAsync();
         }
     }
+
     public const string Script = """
         -- ---------- search ----------
         ALTER TABLE catalog.products ADD COLUMN IF NOT EXISTS search_vector tsvector

@@ -3,7 +3,7 @@ namespace BagsStore.Domain.Abstractions;
 // ---------- Payments (implemented by Infrastructure/Payments/PaystackGateway) ----------
 
 public sealed record PaymentInitRequest(
-    string Reference, decimal Amount, string Currency, string Email, string CallbackUrl, IReadOnlyDictionary<string, string> Metadata = null);
+    string Reference, decimal Amount, string Currency, string Email, string CallbackUrl, IReadOnlyDictionary<string, string> Metadata = null!);
 
 
 public sealed record PaymentInitResult(string AuthorizationUrl, string AccessCode, string Reference);
@@ -43,4 +43,12 @@ public interface IObjectStorage
 {
     string CreateUploadUrl(string key, string contentType, TimeSpan lifetime);
     Task DeleteAsync(string key, CancellationToken ct);
+}
+
+public sealed record ImageUploadTicket(string UploadUrl, string ApiKey, long Timestamp, string Signature, string PublicId, string AllowedFormats);
+
+public interface IImageStorage
+{
+    ImageUploadTicket CreateUploadTicket(string publicId);
+    Task<bool> DeleteAsync(string publicId, CancellationToken ct);
 }

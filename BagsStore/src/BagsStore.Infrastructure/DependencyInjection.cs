@@ -1,16 +1,12 @@
-using Amazon.Runtime;
-using Amazon.S3;
-using Microsoft.Extensions.Options;
+using CloudinaryDotNet;
 using BagsStore.Infrastructure.Messaging;
 using BagsStore.Infrastructure.Payments;
-using BagsStore.Domain.Abstractions;
 using BagsStore.Infrastructure.Persistence;
 using BagsStore.Infrastructure.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Http.Resilience;
-
+using Microsoft.Extensions.Options; 
 
 namespace BagsStore.Infrastructure;
 
@@ -24,7 +20,7 @@ public static class DependencyInjection
 
         services.Configure<PaystackOptions>(config.GetSection(PaystackOptions.Section));
         services.Configure<ArkeselOptions>(config.GetSection(ArkeselOptions.Section));
-        services.Configure<ObjectStorageOptions>(config.GetSection(ObjectStorageOptions.Section));
+        services.Configure<CloudinaryOptions>(config.GetSection(CloudinaryOptions.Section));
 
         // Paystack: GET verify may be retried; POST initialize must NOT be retried blindly.
         services.AddHttpClient<IPaymentGateway, PaystackGateway>((sp, client) =>
@@ -44,14 +40,12 @@ public static class DependencyInjection
             })
             .AddStandardResilienceHandler(o => o.Retry.DisableForUnsafeHttpMethods());
 
-        services.AddSingleton<IAmazonS3>(sp =>
+        services.AddSingleton(sp =>
         {
-            var o = sp.GetRequiredService<IOptions<ObjectStorageOptions>>().Value;
-            return new AmazonS3Client(
-                new BasicAWSCredentials(o.AccessKey, o.SecretKey),
-                new AmazonS3Config { ServiceURL = o.ServiceUrl, ForcePathStyle = true });
+            var o = sp.GetRequiredService<IOptions<CloudinaryOptions>>().Value;
+            return new Cloudinary(new Account(o.CloudName, o.ApiKey, o.ApiSecret)) { Api = { Secure = true } };
         });
-        services.AddSingleton<IObjectStorage, S3ObjectStorage>();
+        services.AddSingleton<IImageStorage, CloudinaryImageStorage>();
 
         return services;
     }

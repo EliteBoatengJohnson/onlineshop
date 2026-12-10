@@ -1,21 +1,17 @@
-using BagsStore.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-
 
 namespace BagsStore.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider clock)
     : IdentityDbContext<AdminUser, IdentityRole<Guid>, Guid>(options)
-
 {
     // catalog
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<BagType> BagTypes => Set<BagType>();
     public DbSet<Product> Products => Set<Product>();
-    public DbSet<ProductVaraint> ProductVariants => Set<ProductVariant>();
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
     public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
@@ -25,7 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider c
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<RecentlyViewed> RecentlyViewedItems => Set<RecentlyViewed>();
-     // crm / promo
+    // crm / promo
     public DbSet<CustomerLead> CustomerLeads => Set<CustomerLead>();
     public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
     public DbSet<PromoOffer> PromoOffers => Set<PromoOffer>();
@@ -39,7 +35,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider c
     public DbSet<OrderEvent> OrderEvents => Set<OrderEvent>();
     public DbSet<DeliveryAssignment> DeliveryAssignments => Set<DeliveryAssignment>();
     public DbSet<StockReservation> StockReservations => Set<StockReservation>();
-     // payments / messaging / admin
+    // payments / messaging / admin
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
     public DbSet<Refund> Refunds => Set<Refund>();
@@ -50,19 +46,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider c
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
-        builder.Properties<decimal>().HavePrecision(12,2);
+        builder.Properties<decimal>().HavePrecision(12, 2);
 
         // Every enum in BagsStore.Domain.Enums is stored as SCREAMING_SNAKE_CASE text.
-        var enumNamespace = typeof(OrderStatus).namespace;
-        foreach (var type in typeof(OrderStatus).Assembly.GetTypes().where(t => t.IsEnum && t.Namespace == enumNamespace))
-        {
-            builder.Properties(type).HaveConversion(typeof(ScreamingSnakeEnumConverter<>).MakeGenericType(type))
-        }
+        var enumNamespace = typeof(OrderStatus).Namespace;
+        foreach (var type in typeof(OrderStatus).Assembly.GetTypes().Where(t => t.IsEnum && t.Namespace == enumNamespace))
+            builder.Properties(type).HaveConversion(typeof(ScreamingSnakeEnumConverter<>).MakeGenericType(type));
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        base.OnModelCrating(builder); // Identity tables
+        base.OnModelCreating(builder);   // Identity tables
+
         builder.HasPostgresExtension("citext");
         builder.HasPostgresExtension("pg_trgm");
 
@@ -76,15 +71,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider c
 
         ModelConfiguration.Apply(builder);
     }
+
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         TouchUpdatedAt();
         return base.SaveChangesAsync(cancellationToken);
     }
-    public override int saveChanges()
-    {   TouchUpdatedAt();
+
+    public override int SaveChanges()
+    {
+        TouchUpdatedAt();
         return base.SaveChanges();
     }
+
     private void TouchUpdatedAt()
     {
         var now = clock.GetUtcNow();
@@ -92,6 +91,4 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider c
                      .Where(e => e.State is EntityState.Added or EntityState.Modified))
             entry.Entity.UpdatedAt = now;
     }
-
-
 }

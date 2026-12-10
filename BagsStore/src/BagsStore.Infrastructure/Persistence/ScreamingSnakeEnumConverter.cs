@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Microsoft.EntityFramworkCore.Storage.ValueConversion;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace BagsStore.Infrastructure.Persistence;
 

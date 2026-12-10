@@ -1,0 +1,9 @@
+global using System.ComponentModel.DataAnnotations;
+global using BagsStore.Domain.Abstractions;
+global using BagsStore.Domain.Entities;
+global using BagsStore.Domain.Enums;
+global using BagsStore.Domain.Rules;
+global using BagsStore.Infrastructure.Persistence;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Options;
+global using Microsoft.AspNetCore.RateLimiting;
